@@ -15,6 +15,7 @@ revision: release/staging
 # An app that is also on the enabled list will be considered disabled.
 disabledApps:
   - zitadel
+  - trivy-operator
 
 appsValuesObjects:
   headlamp:
