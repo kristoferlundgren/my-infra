@@ -4,17 +4,16 @@ namespace: infra
 repoURL: https://github.com/kristoferlundgren/my-infra
 revision: release/staging
 
-# List of enabled applications.
-# An empty list means no applications are enabled.
+# Exact Application names without the ApplicationSet name prefix.
+# An empty enabledApps list means no applications are enabled.
 # enabledApps:
-#   - AppSet
+#   - appset
 #   - headlamp
 #   - capsule
 
-# List of disabled applications.
-# An app that is also on the enabled list will be considered disabled.
+# Disabled names take precedence over enabled names.
 disabledApps:
-  - zitadel
+  - zitadel.zitadel
   - trivy-operator
 
 appsValuesObjects:
