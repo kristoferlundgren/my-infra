@@ -13,7 +13,7 @@ revision: release/staging
 
 # Disabled names take precedence over enabled names.
 disabledApps:
-  - zitadel.zitadel
+  - zitadel.*
   - trivy-operator
 
 appsValuesObjects:
