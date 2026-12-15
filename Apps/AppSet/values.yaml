@@ -22,3 +22,5 @@ appsValuesObjects:
     tests:
       test-a: change-me
       test-b: change-me
+    podAnnotations:
+      example.com/appset-namespace: '{{ .Values.namespace }}'
