@@ -1,26 +1,8 @@
----
-apiVersion: argoproj.io/v1alpha1
-kind: AppProject
-metadata:
-  name: vcluster
-  namespace: argocd
-spec:
-  sourceRepos:
-    - '*'
-  sourceNamespaces:
-    - argocd
-  destinations:
-    - namespace: '*'
-      server: https://kubernetes.default.svc
-  clusterResourceWhitelist:
-    - group: '*'
-      kind: '*'
----
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
   name: vclusters
-  namespace: argocd
+  namespace: infra
 spec:
   goTemplate: true
   goTemplateOptions:
@@ -44,7 +26,7 @@ spec:
         # https://argo-cd.readthedocs.io/en/latest/user-guide/app_deletion/#about-the-deletion-finalizer
         - resources-finalizer.argocd.argoproj.io
     spec:
-      project: vcluster
+      project: infra
       source:
         repoURL: https://charts.loft.sh
         chart: vcluster
