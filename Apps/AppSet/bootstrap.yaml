@@ -15,6 +15,8 @@ spec:
         releaseName: appset
         valueFiles:
           - $values/Apps/AppSet/values.yaml
+        # Add content of values.local.yaml
+        # <values.local.yaml>
         ignoreMissingValueFiles: true
     - path: Apps/AppSet/dependencies
       repoURL: https://github.com/kristoferlundgren/my-infra
