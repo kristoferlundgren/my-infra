@@ -1,14 +1,14 @@
-config:
-  oidc:
-    # The Terraform job in Apps/zitadel/terraform creates this Secret after
-    # Headlamp and Zitadel are available.
-    secret:
-      create: false
-      name: oidc
-    externalSecret:
-      enabled: true
-      name: oidc
-      hasScopes: true
+# config:
+#   oidc:
+#     # The Terraform job in Apps/zitadel/terraform creates this Secret after
+#     # Headlamp and Zitadel are available.
+#     secret:
+#       create: false
+#       name: oidc
+#     externalSecret:
+#       enabled: true
+#       name: oidc
+#       hasScopes: true
 
 ingress:
   enabled: true
