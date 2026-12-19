@@ -1,0 +1,5 @@
+apiVersion: v2
+name: vcluster-appset
+description: Argo CD ApplicationSet for OIDC-enabled vClusters
+type: application
+version: 0.1.0

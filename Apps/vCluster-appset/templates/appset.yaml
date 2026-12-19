@@ -1,0 +1,81 @@
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: vcluster
+  namespace: argocd
+spec:
+  sourceRepos:
+    - '*'
+  sourceNamespaces:
+    - argocd
+  destinations:
+    - namespace: '*'
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'
+---
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: vclusters
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+  generators:
+    - list:
+        elements:
+{{- if eq (int .Values.vclusters.count) 0 }}
+          []
+{{- else }}
+{{- range $i := until (int .Values.vclusters.count) }}
+          - name: "{{ add1 $i }}"
+{{- end }}
+{{- end }}
+  template:
+    metadata:
+      annotations:
+        argocd.argoproj.io/compare-options: ServerSideDiff=true,IncludeMutationWebhook=true,IgnoreExtraneous
+      name: vcluster-{{ "{{" }} .name {{ "}}" }}
+      finalizers:
+        # https://argo-cd.readthedocs.io/en/latest/user-guide/app_deletion/#about-the-deletion-finalizer
+        - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: vcluster
+      source:
+        repoURL: https://charts.loft.sh
+        chart: vcluster
+        targetRevision: {{ .Values.vclusters.chartVersion | quote }}
+        helm:
+          valuesObject:
+            controlPlane:
+              distro:
+                k8s:
+                  apiServer:
+                    extraArgs:
+                      - "--oidc-issuer-url={{ .Values.oidc.issuerURL }}"
+                      - "--oidc-client-id={{ .Values.oidc.clientID }}"
+                      - "--oidc-username-claim={{ .Values.oidc.usernameClaim }}"
+                      - "--oidc-groups-claim={{ .Values.oidc.groupsClaim }}"
+            # https://www.vcluster.com/docs/vcluster/configure/vcluster-yaml/experimental/deploy
+            experimental:
+              deploy:
+                vcluster:
+                  manifests: |-
+                    {{- include "vcluster-resources" . | nindent 20 }}
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "vcluster-{{ "{{" }} .name {{ "}}" }}"
+      syncPolicy:
+        automated:
+          enabled: true
+          prune: true
+          selfHeal: true
+          allowEmpty: true
+        syncOptions:
+          - CreateNamespace=true
+          - RespectIgnoreDifferences=true
+          - ServerSideApply=true

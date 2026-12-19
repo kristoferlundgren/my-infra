@@ -1,0 +1,13 @@
+vclusters:
+  count: 2
+  # https://artifacthub.io/packages/helm/loft/vcluster
+  chartVersion: "0.38.1"
+
+# entraID:
+#   groupID: <>
+# oidc:
+#   # !nocommit
+#   issuerURL: <>
+#   clientID: <>
+#   usernameClaim: <>
+#   groupsClaim: <>
