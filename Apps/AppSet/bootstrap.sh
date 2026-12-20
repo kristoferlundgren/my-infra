@@ -11,6 +11,9 @@ if [ -f values.local.yaml ]; then
     /# <values.local.yaml>/ {
       print "        valuesObject:"
       while ((getline line < local_values) > 0) {
+        if (line ~ /^---([[:space:]]*(#.*)?)?$/ || line ~ /^\.\.\.([[:space:]]*(#.*)?)?$/) {
+          continue
+        }
         print "          " line
       }
       close(local_values)
