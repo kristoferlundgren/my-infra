@@ -4,6 +4,8 @@ resources:
   - https://github.com/operator-framework/operator-controller/releases/download/v1.12.0/operator-controller.yaml
   - https://github.com/operator-framework/operator-controller/releases/download/v1.12.0/default-catalogs.yaml
 patches:
+  # Install APIs before their resources; require confirmation before deleting them.
+  # The target selects all CRDs, so the placeholder name does not rename them.
   - target:
       kind: CustomResourceDefinition
     patch: |-
@@ -14,6 +16,7 @@ patches:
         annotations:
           argocd.argoproj.io/sync-wave: "-2"
           argocd.argoproj.io/sync-options: Prune=confirm,Delete=confirm
+  # Create the namespace before its contents and protect it from accidental removal.
   - target:
       kind: Namespace
     patch: |-
@@ -24,6 +27,7 @@ patches:
         annotations:
           argocd.argoproj.io/sync-wave: "-2"
           argocd.argoproj.io/sync-options: Prune=confirm,Delete=confirm
+  # Begin issuing controller certificates before deploying the controllers.
   - target:
       group: cert-manager.io
       kind: Issuer|ClusterIssuer|Certificate
@@ -31,6 +35,7 @@ patches:
       - op: add
         path: /metadata/annotations/argocd.argoproj.io~1sync-wave
         value: "-1"
+  # Create the webhook early so cert-manager can inject its CA before catalog sync.
   - target:
       group: admissionregistration.k8s.io
       kind: MutatingWebhookConfiguration
@@ -39,6 +44,8 @@ patches:
       - op: add
         path: /metadata/annotations/argocd.argoproj.io~1sync-wave
         value: "-1"
+  # OrbStack labels its control-plane node "true", while upstream requires an
+  # empty value. Require the label to exist instead, retaining control-plane placement.
   - target:
       group: apps
       kind: Deployment
@@ -51,6 +58,8 @@ patches:
         value:
           key: node-role.kubernetes.io/control-plane
           operator: Exists
+  # ClusterCatalog is cluster-scoped. Apply it after the webhook and declare the
+  # label it injects, avoiding admission-related drift during subsequent syncs.
   - target:
       group: olm.operatorframework.io
       kind: ClusterCatalog
