@@ -1,8 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Exports kubeconfig for all vClusters in the current management context
+# and sets up OIDC contexts for each vCluster.
+# Usage:
+#   MANAGEMENT_CONTEXT=<context> ./kubeconfig-export.sh
+#   or rely on the current kubectl context if MANAGEMENT_CONTEXT is not set.
+# Output kubeconfig will be written to $HOME/.kube/vclusters.kubeconfig
+
 management_context=${MANAGEMENT_CONTEXT:-$(kubectl config current-context)}
 output="$HOME/.kube/vclusters.kubeconfig"
+
 mkdir -p "$HOME/.kube"
 workdir=$(mktemp -d "$HOME/.kube/vclusters.XXXXXX")
 tmp="$workdir/combined"
@@ -47,7 +55,7 @@ fi
 while IFS= read -r name; do
   cluster=$(kubectl --kubeconfig "$tmp" config view -o json |
     jq -r --arg name "$name" '.contexts[] | select(.name == $name) | .context.cluster')
-  kubectl --kubeconfig "$tmp" config set-context "oidc-$name" \
+  kubectl --kubeconfig "$tmp" config set-context "$name-oidc" \
     --cluster="$cluster" --user=entra-id
 done <<< "$contexts"
 
