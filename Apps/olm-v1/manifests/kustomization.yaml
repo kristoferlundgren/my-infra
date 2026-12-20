@@ -40,6 +40,18 @@ patches:
         path: /metadata/annotations/argocd.argoproj.io~1sync-wave
         value: "-1"
   - target:
+      group: apps
+      kind: Deployment
+      name: catalogd-controller-manager|operator-controller-controller-manager
+    patch: |-
+      - op: remove
+        path: /spec/template/spec/nodeSelector/node-role.kubernetes.io~1control-plane
+      - op: add
+        path: /spec/template/spec/affinity/nodeAffinity/requiredDuringSchedulingIgnoredDuringExecution/nodeSelectorTerms/0/matchExpressions/-
+        value:
+          key: node-role.kubernetes.io/control-plane
+          operator: Exists
+  - target:
       group: olm.operatorframework.io
       kind: ClusterCatalog
       name: operatorhubio
