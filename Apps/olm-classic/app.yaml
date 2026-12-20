@@ -1,0 +1,12 @@
+spec:
+  destination:
+    namespace: olm
+  sources:
+    - repoURL: https://github.com/kristoferlundgren/my-infra
+      targetRevision: release/staging
+      path: Apps/olm-classic/manifests
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=false
+      - RespectIgnoreDifferences=true
+      - ServerSideApply=true
