@@ -4,23 +4,6 @@ resources:
   - https://github.com/operator-framework/operator-controller/releases/download/v1.12.0/operator-controller.yaml
   - https://github.com/operator-framework/operator-controller/releases/download/v1.12.0/default-catalogs.yaml
 patches:
-  # Begin issuing controller certificates before deploying the controllers.
-  - target:
-      group: cert-manager.io
-      kind: Issuer|ClusterIssuer|Certificate
-    patch: |-
-      - op: add
-        path: /metadata/annotations/argocd.argoproj.io~1sync-wave
-        value: "-1"
-  # Create the webhook early so cert-manager can inject its CA before catalog sync.
-  - target:
-      group: admissionregistration.k8s.io
-      kind: MutatingWebhookConfiguration
-      name: catalogd-mutating-webhook-configuration
-    patch: |-
-      - op: add
-        path: /metadata/annotations/argocd.argoproj.io~1sync-wave
-        value: "-1"
   # OrbStack labels its control-plane node "true", while upstream requires an
   # empty value. Require the label to exist instead, retaining control-plane placement.
   - target:
@@ -35,8 +18,8 @@ patches:
         value:
           key: node-role.kubernetes.io/control-plane
           operator: Exists
-  # ClusterCatalog is cluster-scoped. Apply it after the webhook and declare the
-  # label it injects, avoiding admission-related drift during subsequent syncs.
+  # ClusterCatalog is cluster-scoped. Declare the label its webhook injects
+  # to avoid admission-related drift during subsequent syncs.
   - target:
       group: olm.operatorframework.io
       kind: ClusterCatalog
@@ -44,10 +27,6 @@ patches:
     patch: |-
       - op: remove
         path: /metadata/namespace
-      - op: add
-        path: /metadata/annotations
-        value:
-          argocd.argoproj.io/sync-wave: "1"
       - op: add
         path: /metadata/labels
         value:
