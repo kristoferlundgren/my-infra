@@ -4,7 +4,7 @@ resources:
   - https://github.com/operator-framework/operator-lifecycle-manager/releases/download/v0.46.0/crds.yaml
   - https://github.com/operator-framework/operator-lifecycle-manager/releases/download/v0.46.0/olm.yaml
 patches:
-  # Install APIs before their resources; require confirmation before deleting them.
+  # Require confirmation before deleting APIs.
   # The target selects all CRDs, so the placeholder name does not rename them.
   - target:
       kind: CustomResourceDefinition
@@ -14,9 +14,8 @@ patches:
       metadata:
         name: unused
         annotations:
-          argocd.argoproj.io/sync-wave: "-2"
           argocd.argoproj.io/sync-options: Prune=confirm,Delete=confirm
-  # Create namespaces before their contents and protect them from accidental removal.
+  # Protect namespaces from accidental removal.
   - target:
       kind: Namespace
     patch: |-
@@ -25,5 +24,4 @@ patches:
       metadata:
         name: unused
         annotations:
-          argocd.argoproj.io/sync-wave: "-2"
           argocd.argoproj.io/sync-options: Prune=confirm,Delete=confirm

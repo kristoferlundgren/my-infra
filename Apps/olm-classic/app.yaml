@@ -1,9 +1,16 @@
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
 spec:
   destination:
     namespace: olm
   source:
     path: manifests
   syncPolicy:
+    automated:
+      enabled: true
+      prune: true
+      selfHeal: true
     syncOptions:
       - CreateNamespace=false
       - RespectIgnoreDifferences=true
