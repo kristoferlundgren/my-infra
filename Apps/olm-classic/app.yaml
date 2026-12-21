@@ -13,5 +13,7 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=false
+      - Prune=confirm
+      - Delete=confirm
       - RespectIgnoreDifferences=true
       - ServerSideApply=true

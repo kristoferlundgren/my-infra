@@ -4,27 +4,6 @@ resources:
   - https://github.com/operator-framework/operator-controller/releases/download/v1.12.0/operator-controller.yaml
   - https://github.com/operator-framework/operator-controller/releases/download/v1.12.0/default-catalogs.yaml
 patches:
-  # Require confirmation before deleting APIs.
-  # The target selects all CRDs, so the placeholder name does not rename them.
-  - target:
-      kind: CustomResourceDefinition
-    patch: |-
-      apiVersion: apiextensions.k8s.io/v1
-      kind: CustomResourceDefinition
-      metadata:
-        name: unused
-        annotations:
-          argocd.argoproj.io/sync-options: Prune=confirm,Delete=confirm
-  # Protect the namespace from accidental removal.
-  - target:
-      kind: Namespace
-    patch: |-
-      apiVersion: v1
-      kind: Namespace
-      metadata:
-        name: unused
-        annotations:
-          argocd.argoproj.io/sync-options: Prune=confirm,Delete=confirm
   # Begin issuing controller certificates before deploying the controllers.
   - target:
       group: cert-manager.io
