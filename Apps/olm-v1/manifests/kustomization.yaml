@@ -18,16 +18,3 @@ patches:
         value:
           key: node-role.kubernetes.io/control-plane
           operator: Exists
-  # ClusterCatalog is cluster-scoped. Declare the label its webhook injects
-  # to avoid admission-related drift during subsequent syncs.
-  - target:
-      group: olm.operatorframework.io
-      kind: ClusterCatalog
-      name: operatorhubio
-    patch: |-
-      - op: remove
-        path: /metadata/namespace
-      - op: add
-        path: /metadata/labels
-        value:
-          olm.operatorframework.io/metadata.name: operatorhubio
