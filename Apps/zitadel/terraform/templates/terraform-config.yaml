@@ -31,6 +31,10 @@ data:
       port        = "{{ .Values.zitadel.apiPort }}"
       insecure    = true
       access_token = var.zitadel_access_token
+      transport_headers = {
+        "x-forwarded-host"  = "{{ trimPrefix "http://" (trimPrefix "https://" .Values.zitadel.issuerURL) }}"
+        "x-forwarded-proto" = "{{ if hasPrefix "https://" .Values.zitadel.issuerURL }}https{{ else }}http{{ end }}"
+      }
     }
 
     provider "kubernetes" {
