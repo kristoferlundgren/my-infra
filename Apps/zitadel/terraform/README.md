@@ -2,7 +2,7 @@
 
 This chart applies a Terraform configuration that creates a Headlamp project and
 Web OIDC application in the default Zitadel organization. It then creates the
-`oidc` Secret in the `headlamp` namespace for the Headlamp chart to consume.
+`zitadel-oidc` Secret in the `headlamp` namespace for the Headlamp chart to consume.
 
 ## Prerequisite
 

@@ -67,7 +67,7 @@ data:
 
     resource "kubernetes_secret_v1" "headlamp_oidc" {
       metadata {
-        name      = "oidc"
+        name      = "zitadel-oidc"
         namespace = "{{ .Values.headlamp.namespace }}"
       }
 

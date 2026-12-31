@@ -4,11 +4,10 @@
 #     # Headlamp and Zitadel are available.
 #     secret:
 #       create: false
-#       name: oidc
+#       name: zitadel-oidc
 #     externalSecret:
 #       enabled: true
-#       name: oidc
-#       hasScopes: true
+#       name: zitadel-oidc
 
 ingress:
   enabled: true
