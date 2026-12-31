@@ -6,12 +6,15 @@ Web OIDC application in the default Zitadel organization. It then creates the
 
 ## Prerequisite
 
-Create a Zitadel machine user/PAT with IAM owner permissions, then set
-`ZITADEL_TERRAFORM_ACCESS_TOKEN` in the environment used to run
-`Apps/zitadel/secrets/seal.sh`. That process creates the
-`zitadel-terraform-auth` Secret manifest alongside the Postgres and master key
-SealedSecrets. Keep the PAT out of Git. The job will not complete until this
-Secret exists and the PAT can create projects and OIDC applications.
+Provide the `zitadel-terraform-auth` Secret with an `access-token` key containing
+an IAM owner PAT. The Zitadel chart creates an `iam-admin-pat` Secret during
+initial setup; its `pat` file ends in a newline, which must be removed before
+using it as the Terraform provider's access token. Keep the PAT out of Git.
+Alternatively, create a machine user/PAT and use `Apps/zitadel/secrets/seal.sh`.
+The job cannot complete until Zitadel is ready and the PAT Secret exists.
+
+The job runs as an Argo CD Sync hook so it can bind the Terraform state PVC
+when the storage class uses `WaitForFirstConsumer`.
 
 ## Redirect URL assumption
 

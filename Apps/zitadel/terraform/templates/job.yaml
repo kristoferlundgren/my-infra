@@ -4,7 +4,7 @@ metadata:
   name: zitadel-terraform
   namespace: zitadel
   annotations:
-    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook: Sync
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
 spec:
   backoffLimit: 2
@@ -15,7 +15,7 @@ spec:
       serviceAccountName: zitadel-terraform
       containers:
         - name: terraform
-          image: {{ .Values.image | quote }}
+          image: "{{ .Values.image }}"
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "-ec"]
           args:
@@ -24,8 +24,8 @@ spec:
             - name: TF_VAR_zitadel_access_token
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.auth.secretName }}
-                  key: {{ .Values.auth.secretKey }}
+                  name: "{{ .Values.auth.secretName }}"
+                  key: "{{ .Values.auth.secretKey }}"
           volumeMounts:
             - name: configuration
               mountPath: /configuration
